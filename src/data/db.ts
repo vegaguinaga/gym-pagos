@@ -11,7 +11,8 @@ export const db = new Dexie('gym-pagos') as Dexie & {
 db.version(1).stores({ socios: '++id, nombre', pagos: '++id, socioId' })
 
 export const agregarSocio = (s: Socio) => db.socios.add(s) as Promise<number>
-export const editarSocio = (id: number, s: Pick<Socio, 'nombre' | 'telefono'>) => db.socios.update(id, s)
+export const marcarRecordado = (id: number, fecha: string) => db.socios.update(id, { recordado: fecha })
+export const editarSocio =(id: number, s: Pick<Socio, 'nombre' | 'telefono'>) => db.socios.update(id, s)
 
 /** Borra el socio y todos sus pagos (todo o nada). */
 export const borrarSocio = (id: number) =>

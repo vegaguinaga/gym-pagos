@@ -6,7 +6,8 @@ import { estadoSocio, hoy, normalizar, type Estado, type EstadoSocio, type Socio
 import { NuevoSocio } from './NuevoSocio'
 import { necesitaCopia, Respaldo } from './Respaldo'
 import { PantallaSocio } from './PantallaSocio'
-import { Dias, fechaCorta, TONO } from './ui'
+import { yaRecordado } from './domain/whatsapp'
+import { BotonRecordatorio, Dias, fechaCorta, TONO } from './ui'
 
 function useRuta() {
   const [ruta, setRuta] = useState(location.hash)
@@ -135,8 +136,8 @@ function Inicio() {
 
 function FilaSocio({ socio, estado, vence, dias }: EstadoSocio & { socio: Socio }) {
   return (
-    <li>
-      <a href={`#/socio/${socio.id}`} className="flex min-h-16 items-center gap-3 py-3 pr-4 pl-3 active:bg-fondo">
+    <li className="flex items-center">
+      <a href={`#/socio/${socio.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-4 pl-3 active:bg-fondo">
         {/* Franja de color: el estado se ve aunque no se lea el texto */}
         <span className={`w-1 self-stretch rounded-full ${TONO[estado].barra}`} aria-hidden="true" />
         <span className="min-w-0 flex-1">
@@ -144,6 +145,9 @@ function FilaSocio({ socio, estado, vence, dias }: EstadoSocio & { socio: Socio 
           <span className="block text-sm text-tenue">
             {vence ? `${dias! < 0 ? 'Venció' : 'Vence'} ${fechaCorta(vence)}` : 'Toca para registrar su pago'}
           </span>
+          {estado === 'pronto' && yaRecordado(socio.recordado, hoy()) && (
+            <span className="block text-sm font-medium text-aldia">Ya se le recordó</span>
+          )}
         </span>
         {dias !== undefined && (
           <span className={TONO[estado].texto}>
@@ -151,6 +155,12 @@ function FilaSocio({ socio, estado, vence, dias }: EstadoSocio & { socio: Socio 
           </span>
         )}
       </a>
+      {/* Solo a quienes vencen pronto: el recordatorio llega antes de que se atrasen */}
+      {estado === 'pronto' && (
+        <span className="pr-3">
+          <BotonRecordatorio socio={socio} vence={vence!} dias={dias!} compacto />
+        </span>
+      )}
     </li>
   )
 }

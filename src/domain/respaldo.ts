@@ -26,7 +26,8 @@ const esId = (v: unknown): v is number => Number.isInteger(v) && (v as number) >
 const esTexto = (v: unknown): v is string => typeof v === 'string'
 
 const esSocio = (v: unknown) =>
-  esObjeto(v) && esId(v.id) && esTexto(v.nombre) && v.nombre.trim() !== '' && (v.telefono === undefined || esTexto(v.telefono))
+  esObjeto(v) && esId(v.id) && esTexto(v.nombre) && v.nombre.trim() !== '' && (v.telefono === undefined || esTexto(v.telefono)) &&
+  (v.recordado === undefined || (esTexto(v.recordado) && esFecha(v.recordado)))
 const esPago = (v: unknown) =>
   esObjeto(v) && esId(v.id) && esId(v.socioId) && esTexto(v.fechaPago) && esFecha(v.fechaPago) &&
   esTexto(v.vence) && esFecha(v.vence) && (PLANES as readonly unknown[]).includes(v.plan) &&

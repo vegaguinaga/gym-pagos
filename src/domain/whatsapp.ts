@@ -1,7 +1,7 @@
 // Comprobante de pago por WhatsApp: número internacional, texto del mensaje y enlace wa.me. Lógica pura.
 // No envía nada solo: abre WhatsApp con el mensaje escrito y el encargado toca Enviar
 // (enviar sin tocar exige la API de WhatsApp Business y un servidor).
-import { ETIQUETA_PLAN, type Pago } from './fechas'
+import { DIAS_AVISO, diasEntre, ETIQUETA_PLAN, type Pago } from './fechas'
 
 /** Gym en Nicaragua: los teléfonos guardados sin «+» se toman como nicaragüenses. */
 export const CODIGO_PAIS = '505'
@@ -37,5 +37,19 @@ export function mensajePago(nombre: string, pago: Pago): string {
   ]
   return lineas.join('\n')
 }
+
+/** Recordatorio para quien vence pronto (0 = hoy, 1 = mañana, 2–3 = en N días). */
+export function mensajeRecordatorio(nombre: string, vence: string, dias: number): string {
+  const cuando = dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : `en ${dias} días`
+  return [
+    `Hola ${nombre.split(' ')[0]}, te recordamos que tu plan del gym vence ${cuando}, el ${fechaLarga(vence)}.`,
+    '',
+    'Puedes renovarlo en recepción. ¡Te esperamos!',
+  ].join('\n')
+}
+
+/** ¿Ya se le recordó en este periodo de aviso? (dentro de los últimos días de aviso) */
+export const yaRecordado = (recordado: string | undefined, fechaHoy: string) =>
+  recordado !== undefined && diasEntre(recordado, fechaHoy) <= DIAS_AVISO
 
 export const enlaceWhatsApp = (numero: string, texto: string) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`

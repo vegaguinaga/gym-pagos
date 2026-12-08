@@ -14,6 +14,8 @@ export interface Socio {
   id?: number
   nombre: string
   telefono?: string
+  /** Último recordatorio de vencimiento enviado por WhatsApp ('aaaa-mm-dd'); campo sin índice, no cambia el esquema */
+  recordado?: string
 }
 
 export interface Pago {
