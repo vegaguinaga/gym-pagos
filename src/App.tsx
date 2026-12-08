@@ -3,6 +3,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { db } from './data/db'
 import { estadoSocio, hoy, normalizar, type Estado, type EstadoSocio, type Socio } from './domain/fechas'
+import { resumenMes } from './domain/ingresos'
+import { formatoMonto } from './domain/whatsapp'
+import { Ingresos } from './Ingresos'
 import { NuevoSocio } from './NuevoSocio'
 import { necesitaCopia, Respaldo } from './Respaldo'
 import { PantallaSocio } from './PantallaSocio'
@@ -28,6 +31,7 @@ export default function App() {
   if (socio) return <PantallaSocio id={Number(socio[1])} />
   if (ruta === '#/nuevo') return <NuevoSocio />
   if (ruta === '#/copia') return <Respaldo />
+  if (ruta === '#/ingresos') return <Ingresos />
   return <Inicio />
 }
 
@@ -84,6 +88,21 @@ function Inicio() {
             ))}
           </ul>
         </section>
+      )}
+
+      {datos.pagos.length > 0 && (
+        <a href="#/ingresos" className="panel flex items-center justify-between gap-3 px-4 py-3 active:bg-fondo">
+          <span>
+            <span className="block text-sm text-tenue">Cobrado en {new Date().toLocaleDateString('es', { month: 'long' })}</span>
+            <span className="marcador block text-2xl">{formatoMonto(resumenMes(datos.pagos, fechaHoy.slice(0, 7)).total)}</span>
+          </span>
+          <span className="flex items-center gap-1 text-sm font-semibold">
+            Ver ingresos
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </span>
+        </a>
       )}
 
       {necesitaCopia(datos.pagos.length) && (
