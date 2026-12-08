@@ -145,7 +145,7 @@ function FilaSocio({ socio, estado, vence, dias }: EstadoSocio & { socio: Socio 
           <span className="block text-sm text-tenue">
             {vence ? `${dias! < 0 ? 'Venció' : 'Vence'} ${fechaCorta(vence)}` : 'Toca para registrar su pago'}
           </span>
-          {estado === 'pronto' && yaRecordado(socio.recordado, hoy()) && (
+          {estado !== 'al_dia' && yaRecordado(socio.recordado, hoy()) && (
             <span className="block text-sm font-medium text-aldia">Ya se le recordó</span>
           )}
         </span>
@@ -155,8 +155,8 @@ function FilaSocio({ socio, estado, vence, dias }: EstadoSocio & { socio: Socio 
           </span>
         )}
       </a>
-      {/* Solo a quienes vencen pronto: el recordatorio llega antes de que se atrasen */}
-      {estado === 'pronto' && (
+      {/* A vencidos y a quienes vencen pronto */}
+      {estado !== 'al_dia' && dias !== undefined && (
         <span className="pr-3">
           <BotonRecordatorio socio={socio} vence={vence!} dias={dias!} compacto />
         </span>

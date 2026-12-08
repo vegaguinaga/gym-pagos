@@ -38,11 +38,12 @@ export function mensajePago(nombre: string, pago: Pago): string {
   return lineas.join('\n')
 }
 
-/** Recordatorio para quien vence pronto (0 = hoy, 1 = mañana, 2–3 = en N días). */
+/** Recordatorio para quien vence pronto (0 = hoy, 1 = mañana, 2–3 = en N días) o ya venció (negativo). */
 export function mensajeRecordatorio(nombre: string, vence: string, dias: number): string {
-  const cuando = dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : `en ${dias} días`
+  const cuando =
+    dias < 0 ? `venció ${dias === -1 ? 'ayer' : `hace ${-dias} días`}` : `vence ${dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : `en ${dias} días`}`
   return [
-    `Hola ${nombre.split(' ')[0]}, te recordamos que tu plan del gym vence ${cuando}, el ${fechaLarga(vence)}.`,
+    `Hola ${nombre.split(' ')[0]}, te recordamos que tu plan del gym ${cuando}, el ${fechaLarga(vence)}.`,
     '',
     'Puedes renovarlo en recepción. ¡Te esperamos!',
   ].join('\n')

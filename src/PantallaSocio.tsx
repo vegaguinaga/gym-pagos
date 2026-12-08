@@ -61,7 +61,7 @@ export function PantallaSocio({ id }: { id: number }) {
         {estado.dias !== undefined && <Dias dias={estado.dias} grande />}
       </section>
 
-      {estado.estado === 'pronto' && <BotonRecordatorio socio={socio} vence={estado.vence!} dias={estado.dias!} />}
+      {(estado.estado === 'pronto' || estado.estado === 'vencido') && <BotonRecordatorio socio={socio} vence={estado.vence!} dias={estado.dias!} />}
 
       {socio.telefono && !editandoSocio && (
         <a href={`tel:${socio.telefono}`} className="boton-secundario justify-start gap-3 px-4">

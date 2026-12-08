@@ -42,6 +42,8 @@ describe('recordatorio', () => {
     expect(mensajeRecordatorio('Ana Gómez', '2026-12-08', 0)).toMatch(/^Hola Ana, .*vence hoy, el martes, 8 de diciembre de 2026\./)
     expect(mensajeRecordatorio('Ana', '2026-12-09', 1)).toContain('vence mañana')
     expect(mensajeRecordatorio('Ana', '2026-12-11', 3)).toContain('vence en 3 días')
+    expect(mensajeRecordatorio('Ana', '2026-12-07', -1)).toContain('venció ayer, el lunes, 7 de diciembre de 2026')
+    expect(mensajeRecordatorio('Ana', '2026-11-08', -30)).toContain('venció hace 30 días')
   })
   it('yaRecordado solo cuenta recordatorios recientes', () => {
     expect(yaRecordado(undefined, '2026-12-08')).toBe(false)
