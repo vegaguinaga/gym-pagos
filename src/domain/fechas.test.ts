@@ -67,6 +67,9 @@ describe('textos y entradas', () => {
   it('leerMonto', () => {
     expect(leerMonto('')).toBeNull()
     expect(leerMonto('25,5')).toBe(25.5)
+    expect(leerMonto('1,500')).toBe(1500)
+    expect(leerMonto('12,000.50')).toBe(12000.5)
+    expect(leerMonto('1 500')).toBe(1500)
     expect(leerMonto('-3')).toBeUndefined()
     expect(leerMonto('abc')).toBeUndefined()
   })

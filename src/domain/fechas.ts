@@ -95,11 +95,15 @@ export function textoDias(dias: number): string {
 /** Compara nombres sin importar mayúsculas ni tildes: "jose" encuentra a "José". */
 export const normalizar = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
-/** Monto opcional: vacío = sin monto; acepta coma decimal. undefined si no es válido. */
+/**
+ * Monto opcional: vacío = sin monto. undefined si no es válido.
+ * En Nicaragua la coma separa miles ("1,500" = 1500); una coma con 1–2 decimales se toma como decimal ("25,5").
+ */
 export function leerMonto(texto: string): number | null | undefined {
-  const t = texto.trim()
+  const t = texto.trim().replace(/\s/g, '')
   if (!t) return null
-  const n = Number(t.replace(',', '.'))
+  const miles = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)
+  const n = Number(miles ? t.replace(/,/g, '') : t.replace(',', '.'))
   return Number.isFinite(n) && n > 0 && n <= MAX_MONTO ? Math.round(n * 100) / 100 : undefined
 }
 

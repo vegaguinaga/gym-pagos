@@ -6,6 +6,7 @@ import {
   errorPago, esFecha, estadoSocio, ETIQUETA_PLAN, hoy, leerMonto, MAX_MONTO, PLANES, vencimiento,
   type Pago, type Plan, type Socio,
 } from './domain/fechas'
+import { enlaceWhatsApp, formatoMonto, mensajePago, numeroWhatsApp } from './domain/whatsapp'
 import { FormSocio } from './NuevoSocio'
 import { Cabecera, Dias, fechaCorta, TONO } from './ui'
 
@@ -72,7 +73,7 @@ export function PantallaSocio({ id }: { id: number }) {
       <FormPago
         // key: reinicia el formulario al cambiar entre registrar y editar
         key={editandoPago?.id ?? 'nuevo'}
-        socioId={id}
+        socio={socio}
         pago={editandoPago}
         planAnterior={historial[0]?.plan}
         onListo={() => setEditandoPago(null)}
@@ -91,7 +92,7 @@ export function PantallaSocio({ id }: { id: number }) {
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline justify-between gap-2">
                     <span className="font-semibold">{fechaCorta(p.fechaPago)}</span>
-                    {p.monto !== undefined && <span className="font-semibold">${p.monto.toLocaleString('es')}</span>}
+                    {p.monto !== undefined && <span className="font-semibold">{formatoMonto(p.monto)}</span>}
                   </p>
                   <p className="text-sm text-tenue">
                     {ETIQUETA_PLAN[p.plan]}, vence {fechaCorta(p.vence)}
@@ -142,7 +143,7 @@ function EditarSocio({ socio, onListo, onBorrar }: { socio: Socio; onListo: () =
   )
 }
 
-function FormPago({ socioId, pago, planAnterior, onListo }: { socioId: number; pago: Pago | null; planAnterior?: Plan; onListo: () => void }) {
+function FormPago({ socio, pago, planAnterior, onListo }: { socio: Socio; pago: Pago | null; planAnterior?: Plan; onListo: () => void }) {
   const fechaHoy = hoy()
   const [fechaPago, setFechaPago] = useState(pago?.fechaPago ?? fechaHoy)
   const [plan, setPlan] = useState<Plan>(pago?.plan ?? planAnterior ?? 'mes')
@@ -150,6 +151,8 @@ function FormPago({ socioId, pago, planAnterior, onListo }: { socioId: number; p
   const [venceManual, setVenceManual] = useState<string | null>(pago?.vence ?? null)
   const [monto, setMonto] = useState(pago?.monto?.toString() ?? '')
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null)
+  // Enlace de WhatsApp del último pago registrado (por si no se abrió solo o hay que reenviarlo)
+  const [whatsapp, setWhatsapp] = useState<string | null>(null)
   const vence = venceManual ?? (esFecha(fechaPago) ? vencimiento(fechaPago, plan) : '')
 
   // Cambiar fecha o plan vuelve a calcular el vencimiento
@@ -162,10 +165,25 @@ function FormPago({ socioId, pago, planAnterior, onListo }: { socioId: number; p
     const m = leerMonto(monto)
     if (error) return setMensaje({ ok: false, texto: error })
     if (m === undefined) return setMensaje({ ok: false, texto: `Escribe un monto válido (hasta ${MAX_MONTO.toLocaleString('es')}) o déjalo vacío.` })
-    await guardarPago({ ...(pago?.id && { id: pago.id }), socioId, fechaPago, plan, vence, ...(m !== null && { monto: m }) })
-    setMensaje({ ok: true, texto: pago ? 'Pago corregido.' : 'Pago registrado.' })
+    const nuevo: Pago = { ...(pago?.id && { id: pago.id }), socioId: socio.id!, fechaPago, plan, vence, ...(m !== null && { monto: m }) }
+    await guardarPago(nuevo)
+    if (pago) {
+      setMensaje({ ok: true, texto: 'Pago corregido.' })
+      setMonto('')
+      return onListo()
+    }
+    const numero = numeroWhatsApp(socio.telefono)
+    const enlace = numero && enlaceWhatsApp(numero, mensajePago(socio.nombre, nuevo))
+    setWhatsapp(enlace)
+    setMensaje({
+      ok: true,
+      texto: enlace ? 'Pago registrado. Abriendo WhatsApp con el comprobante…' : socio.telefono
+        ? 'Pago registrado. El teléfono no parece válido para WhatsApp: corrígelo en Editar.'
+        : 'Pago registrado. Agrega su teléfono en Editar para enviarle el comprobante por WhatsApp.',
+    })
+    // Abre WhatsApp con el mensaje listo; el encargado solo toca Enviar
+    if (enlace) window.open(enlace, '_blank', 'noopener')
     setMonto('')
-    if (pago) onListo()
   }
 
   return (
@@ -204,6 +222,14 @@ function FormPago({ socioId, pago, planAnterior, onListo }: { socioId: number; p
       </label>
       {mensaje && (
         <p className={`text-sm font-medium ${mensaje.ok ? 'text-aldia' : 'text-vencido'}`} role="status">{mensaje.texto}</p>
+      )}
+      {whatsapp && (
+        <a href={whatsapp} target="_blank" rel="noopener" className="boton-secundario gap-2 border-aldia text-aldia">
+          <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.7-1.2 2.2 2.2 0 00.2-1.2c-.1-.1-.3-.2-.5-.3z" />
+          </svg>
+          Enviar comprobante por WhatsApp
+        </a>
       )}
       <div className="flex gap-2">
         <button className="boton flex-1">{pago ? 'Guardar cambios' : 'Registrar pago'}</button>

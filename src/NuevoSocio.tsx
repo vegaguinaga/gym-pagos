@@ -44,8 +44,8 @@ export function FormSocio({ nombre, telefono, setNombre, setTelefono, onSubmit, 
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} required maxLength={80} autoFocus className="campo" />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="etiqueta">Teléfono (opcional)</span>
-        <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} maxLength={30} className="campo" />
+        <span className="etiqueta">Teléfono / WhatsApp (opcional)</span>
+        <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} maxLength={30} placeholder="Ej. 8888 1234" className="campo" />
       </label>
       <button className="boton">{boton}</button>
     </form>
