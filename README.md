@@ -19,3 +19,7 @@ Node vía nvm: `source ~/.nvm/nvm.sh` antes de npm.
 - `src/domain/` — lógica pura de fechas, vencimientos y copia de seguridad, con tests.
 - `src/data/db.ts` — Dexie. Si cambias el esquema, sube la versión y escribe la migración; nunca borres datos.
 - `src/*.tsx` — pantallas (inicio, socio, nuevo socio, copia).
+
+## Publicación
+Cada push a `main` corre los tests y publica en GitHub Pages: https://vegaguinaga.github.io/gym-pagos/
+El repo es público: solo contiene código. Los datos de los socios viven en el teléfono, nunca aquí.

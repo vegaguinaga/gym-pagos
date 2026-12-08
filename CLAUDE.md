@@ -16,5 +16,5 @@ React + Vite + TypeScript + Tailwind · Dexie (IndexedDB) · vite-plugin-pwa · 
 - La lógica de fechas vive en `src/domain/` y siempre lleva test.
 - Si cambias el esquema de Dexie, sube la versión y escribe la migración; nunca borres datos.
 - Mobile-first, botones ≥ 44px, funciona offline. Todo en español.
-- Commits pequeños en español: `git -c user.name=jovega -c user.email=vegaguinaga@gmail.com commit`.
+- Commits pequeños en español, con la identidad git del usuario (no hay config global: pasarla con `-c user.name=… -c user.email=…`).
 - `docs/progreso.md` = estado actual; leerlo al empezar y actualizarlo al terminar.
