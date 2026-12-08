@@ -1,23 +1,67 @@
 @import 'tailwindcss';
 
-/* Tema oscuro */
+/*
+ * Dirección visual: el cuaderno de pagos convertido en un tablero de mostrador.
+ * Fondo claro (se lee bien con luz de día en la recepción), tinta pizarra,
+ * y el color reservado solo para el estado del pago. La tipografía Archivo
+ * condensada y gruesa hace de "marcador" para nombres y días.
+ */
+@theme {
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --color-fondo: #eef1f4;
+  --color-papel: #ffffff;
+  --color-tinta: #14202b;
+  --color-tenue: #5b6874;
+  --color-linea: #d5dbe1;
+  --color-vencido: #c8321e;
+  --color-vencido-suave: #fbe9e6;
+  --color-pronto: #a86708;
+  --color-pronto-suave: #fcf1dc;
+  --color-aldia: #1e7a4c;
+  --color-aldia-suave: #e3f3ea;
+}
+
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  @apply bg-neutral-950 text-neutral-100 antialiased;
+  @apply bg-fondo font-sans text-tinta antialiased;
+  font-variant-numeric: tabular-nums;
   /* Evita el zoom accidental por doble toque en botones */
   touch-action: manipulation;
 }
 
+/* Texto "marcador": condensado y grueso, para nombres y cifras */
+.marcador {
+  font-stretch: 72%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+/* En la capa de componentes: así las utilidades de Tailwind (pl-10, border-transparent…) pueden ajustarlas */
+@layer components {
 /* Botones y campos táctiles (≥ 44px) */
 .boton {
-  @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-lime-400 px-4 font-semibold text-neutral-950 active:bg-lime-500;
+  @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-tinta px-5 font-semibold text-papel active:bg-tinta/85;
 }
 .boton-secundario {
-  @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-neutral-800 px-3 font-medium active:bg-neutral-700;
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-linea bg-papel px-3 font-medium text-tinta active:bg-fondo;
 }
 .campo {
-  @apply min-h-11 w-full rounded-lg bg-neutral-800 px-3 text-base text-neutral-100 outline-none focus:ring-2 focus:ring-lime-400;
+  @apply min-h-12 w-full rounded-lg border border-linea bg-papel px-3 text-base text-tinta outline-none placeholder:text-tenue/70 focus:border-tinta;
+}
+.etiqueta {
+  @apply text-sm font-medium text-tenue;
+}
+/* Panel: una hoja del cuaderno; las filas van dentro separadas por líneas, no en tarjetas sueltas */
+.panel {
+  @apply rounded-xl border border-linea bg-papel;
+}
 }

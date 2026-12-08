@@ -3,7 +3,7 @@ import { useState, type ChangeEvent } from 'react'
 import { importar, leerTodo } from './data/db'
 import { diasEntre, hoy } from './domain/fechas'
 import { crearRespaldo, nombreArchivo, validarRespaldo } from './domain/respaldo'
-import { Cabecera } from './ui'
+import { Cabecera, fechaCorta } from './ui'
 
 const CLAVE = 'ultimaCopia'
 /** Días sin copia a partir de los cuales se muestra el aviso en el inicio. */
@@ -43,7 +43,7 @@ export function Respaldo() {
       }
     } else descargar(archivo)
     marcarCopia()
-    setMensaje(`✓ Copia lista: ${plural(socios.length, 'socio', 'socios')} y ${plural(pagos.length, 'pago', 'pagos')}.`)
+    setMensaje(`Copia lista: ${plural(socios.length, 'socio', 'socios')} y ${plural(pagos.length, 'pago', 'pagos')}.`)
   }
 
   async function elegirArchivo(e: ChangeEvent<HTMLInputElement>) {
@@ -66,29 +66,33 @@ export function Respaldo() {
     if (!ok) return
     await importar(r.respaldo)
     marcarCopia()
-    setMensaje('✓ Datos recuperados de la copia.')
+    setMensaje('Datos recuperados de la copia.')
   }
 
   return (
     <main className="mx-auto flex max-w-lg flex-col gap-4 p-4">
       <Cabecera titulo="Copia de seguridad" />
-      <section className="flex flex-col gap-3 rounded-xl bg-neutral-900 p-4 text-sm text-neutral-300">
-        <p>Los datos se guardan solo en este teléfono. Si se pierde o se borra la app, se pierden.</p>
-        <p>
-          Haz una copia cada semana y <strong className="text-neutral-100">guárdala fuera del teléfono</strong> (en tu correo, Drive o
-          un chat de WhatsApp contigo mismo). El archivo tiene nombres y teléfonos de los socios: no lo compartas con otras personas.
+      <section className="panel flex flex-col gap-3 p-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-semibold">Guardar una copia</h2>
+          <p className="text-sm text-tenue">Última: {u ? fechaCorta(u) : 'nunca'}</p>
+        </div>
+        <p className="text-tenue">
+          Los datos viven solo en este teléfono. Haz una copia cada semana y guárdala fuera de él: en tu correo, en Drive o en un
+          chat de WhatsApp contigo mismo.
         </p>
-        <p>Última copia: <strong className="text-neutral-100">{u ?? 'nunca'}</strong></p>
+        <p className="text-sm text-tenue">El archivo tiene nombres y teléfonos de los socios. No lo compartas con otras personas.</p>
         <button onClick={exportar} className="boton">Exportar copia</button>
       </section>
-      <section className="flex flex-col gap-3 rounded-xl bg-neutral-900 p-4 text-sm text-neutral-300">
-        <p>¿Teléfono nuevo? Instala la app y recupera los datos desde una copia.</p>
-        <label className="boton-secundario cursor-pointer text-center">
-          Importar copia…
+      <section className="panel flex flex-col gap-3 p-5">
+        <h2 className="font-semibold">Recuperar desde una copia</h2>
+        <p className="text-tenue">Para un teléfono nuevo: instala la app y elige el último archivo que guardaste. Reemplaza lo que haya en este teléfono.</p>
+        <label className="boton-secundario cursor-pointer focus-within:outline-3 focus-within:outline-tinta">
+          Importar copia
           <input type="file" accept=".json,application/json" onChange={elegirArchivo} className="sr-only" />
         </label>
       </section>
-      {mensaje && <p className="rounded-xl bg-neutral-800 p-3 text-sm" role="status">{mensaje}</p>}
+      {mensaje && <p className="panel p-4 text-sm font-medium" role="status">{mensaje}</p>}
     </main>
   )
 }

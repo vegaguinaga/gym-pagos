@@ -3,13 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { borrarPago, borrarSocio, db, editarSocio, guardarPago } from './data/db'
 import {
-  errorPago, esFecha, estadoSocio, ETIQUETA_PLAN, hoy, leerMonto, MAX_MONTO, PLANES, textoDias, vencimiento,
+  errorPago, esFecha, estadoSocio, ETIQUETA_PLAN, hoy, leerMonto, MAX_MONTO, PLANES, vencimiento,
   type Pago, type Plan, type Socio,
 } from './domain/fechas'
 import { FormSocio } from './NuevoSocio'
-import { Cabecera, fechaCorta } from './ui'
+import { Cabecera, Dias, fechaCorta, TONO } from './ui'
 
-const COLOR = { vencido: 'text-red-400', pronto: 'text-amber-300', al_dia: 'text-lime-300', sin_pagos: 'text-neutral-400' }
+const TITULO_ESTADO = { vencido: 'Pago vencido', pronto: 'Vence pronto', al_dia: 'Al día', sin_pagos: 'Sin pagos registrados' }
 
 export function PantallaSocio({ id }: { id: number }) {
   const datos = useLiveQuery(async () => ({
@@ -24,10 +24,12 @@ export function PantallaSocio({ id }: { id: number }) {
     return (
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4">
         <Cabecera titulo="Socio no encontrado" />
+        <p className="text-tenue">Puede que lo hayan borrado. Vuelve al inicio para ver la lista.</p>
       </main>
     )
   }
   const estado = estadoSocio(pagos, hoy())
+  const tono = TONO[estado.estado]
   const historial = [...pagos].sort((a, b) => b.fechaPago.localeCompare(a.fechaPago) || (b.id ?? 0) - (a.id ?? 0))
 
   async function borrar() {
@@ -38,24 +40,34 @@ export function PantallaSocio({ id }: { id: number }) {
   }
 
   return (
-    <main className="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-16">
+    <main className="mx-auto flex max-w-lg flex-col gap-5 px-4 pt-5 pb-16">
       <Cabecera titulo={socio.nombre}>
-        <button onClick={() => setEditandoSocio(!editandoSocio)} className="boton-secundario">
+        <button onClick={() => setEditandoSocio(!editandoSocio)} className="boton-secundario text-sm">
           {editandoSocio ? 'Cerrar' : 'Editar'}
         </button>
       </Cabecera>
 
-      {editandoSocio ? (
-        <EditarSocio socio={socio} onListo={() => setEditandoSocio(false)} onBorrar={borrar} />
-      ) : (
-        socio.telefono && (
-          <a href={`tel:${socio.telefono}`} className="text-lime-300 underline">📞 {socio.telefono}</a>
-        )
-      )}
+      {editandoSocio && <EditarSocio socio={socio} onListo={() => setEditandoSocio(false)} onBorrar={borrar} />}
 
-      <p className={`text-lg font-semibold ${COLOR[estado.estado]}`}>
-        {estado.dias === undefined ? 'Sin pagos registrados' : `${textoDias(estado.dias)} (${fechaCorta(estado.vence!)})`}
-      </p>
+      {/* Estado del socio: lo primero que se mira al abrir la ficha */}
+      <section className={`flex items-center gap-4 rounded-xl p-5 ${tono.suave} ${tono.texto}`}>
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-bold">{TITULO_ESTADO[estado.estado]}</p>
+          <p className="text-tinta">
+            {estado.vence ? `${estado.dias! < 0 ? 'Venció el' : 'Vence el'} ${fechaCorta(estado.vence)}` : 'Registra su primer pago abajo.'}
+          </p>
+        </div>
+        {estado.dias !== undefined && <Dias dias={estado.dias} grande />}
+      </section>
+
+      {socio.telefono && !editandoSocio && (
+        <a href={`tel:${socio.telefono}`} className="boton-secundario justify-start gap-3 px-4">
+          <svg viewBox="0 0 24 24" className="size-5 text-tenue" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z" />
+          </svg>
+          <span className="flex-1 text-left">Llamar al {socio.telefono}</span>
+        </a>
+      )}
 
       <FormPago
         // key: reinicia el formulario al cambiar entre registrar y editar
@@ -67,27 +79,44 @@ export function PantallaSocio({ id }: { id: number }) {
       />
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-neutral-400">Historial de pagos ({pagos.length})</h2>
-        {historial.length === 0 && <p className="text-sm text-neutral-400">Todavía no hay pagos.</p>}
-        {historial.map((p) => (
-          <div key={p.id} className="flex items-center justify-between gap-2 rounded-xl bg-neutral-900 px-4 py-2">
-            <div className="text-sm">
-              <p className="font-medium">
-                {fechaCorta(p.fechaPago)} · {ETIQUETA_PLAN[p.plan]}
-                {p.monto !== undefined && ` · $${p.monto.toLocaleString('es')}`}
-              </p>
-              <p className="text-neutral-400">Vence {fechaCorta(p.vence)}</p>
-            </div>
-            <div className="flex gap-1">
-              <button onClick={() => { setEditandoPago(p); scrollTo(0, 0) }} className="boton-secundario" aria-label="Editar pago">✏️</button>
-              <button
-                onClick={() => confirm(`¿Borrar el pago del ${fechaCorta(p.fechaPago)}?`) && borrarPago(p.id!)}
-                className="boton-secundario"
-                aria-label="Borrar pago"
-              >🗑️</button>
-            </div>
-          </div>
-        ))}
+        <h2 className="flex items-baseline gap-2 font-semibold">
+          Historial de pagos <span className="text-sm font-medium text-tenue">{pagos.length}</span>
+        </h2>
+        {historial.length === 0 ? (
+          <p className="text-sm text-tenue">Aquí aparecerá cada pago que registres.</p>
+        ) : (
+          <ul className="panel divide-y divide-linea">
+            {historial.map((p) => (
+              <li key={p.id} className="flex items-center gap-3 py-3 pr-2 pl-4">
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-baseline justify-between gap-2">
+                    <span className="font-semibold">{fechaCorta(p.fechaPago)}</span>
+                    {p.monto !== undefined && <span className="font-semibold">${p.monto.toLocaleString('es')}</span>}
+                  </p>
+                  <p className="text-sm text-tenue">
+                    {ETIQUETA_PLAN[p.plan]}, vence {fechaCorta(p.vence)}
+                  </p>
+                </div>
+                <div className="flex gap-1">
+                  <button onClick={() => { setEditandoPago(p); scrollTo(0, 0) }} className="boton-secundario border-transparent" aria-label={`Corregir el pago del ${fechaCorta(p.fechaPago)}`}>
+                    <svg viewBox="0 0 24 24" className="size-5 text-tenue" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => confirm(`¿Borrar el pago del ${fechaCorta(p.fechaPago)}?`) && borrarPago(p.id!)}
+                    className="boton-secundario border-transparent"
+                    aria-label={`Borrar el pago del ${fechaCorta(p.fechaPago)}`}
+                  >
+                    <svg viewBox="0 0 24 24" className="size-5 text-tenue" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                    </svg>
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   )
@@ -106,10 +135,10 @@ function EditarSocio({ socio, onListo, onBorrar }: { socio: Socio; onListo: () =
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-2">
       <FormSocio nombre={nombre} telefono={telefono} setNombre={setNombre} setTelefono={setTelefono} onSubmit={guardar} boton="Guardar cambios" />
-      <button onClick={onBorrar} className="boton-secundario text-red-400">Borrar socio</button>
-    </>
+      <button onClick={onBorrar} className="boton-secundario text-vencido">Borrar socio</button>
+    </div>
   )
 }
 
@@ -120,7 +149,7 @@ function FormPago({ socioId, pago, planAnterior, onListo }: { socioId: number; p
   // null = vencimiento calculado; texto = puesto a mano
   const [venceManual, setVenceManual] = useState<string | null>(pago?.vence ?? null)
   const [monto, setMonto] = useState(pago?.monto?.toString() ?? '')
-  const [mensaje, setMensaje] = useState<string | null>(null)
+  const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null)
   const vence = venceManual ?? (esFecha(fechaPago) ? vencimiento(fechaPago, plan) : '')
 
   // Cambiar fecha o plan vuelve a calcular el vencimiento
@@ -131,48 +160,51 @@ function FormPago({ socioId, pago, planAnterior, onListo }: { socioId: number; p
     e.preventDefault()
     const error = errorPago(fechaPago, vence, fechaHoy)
     const m = leerMonto(monto)
-    if (error) return setMensaje(error)
-    if (m === undefined) return setMensaje(`Escribe un monto válido (hasta ${MAX_MONTO.toLocaleString('es')}) o déjalo vacío.`)
+    if (error) return setMensaje({ ok: false, texto: error })
+    if (m === undefined) return setMensaje({ ok: false, texto: `Escribe un monto válido (hasta ${MAX_MONTO.toLocaleString('es')}) o déjalo vacío.` })
     await guardarPago({ ...(pago?.id && { id: pago.id }), socioId, fechaPago, plan, vence, ...(m !== null && { monto: m }) })
-    setMensaje(pago ? '✓ Pago corregido' : '✓ Pago registrado')
+    setMensaje({ ok: true, texto: pago ? 'Pago corregido.' : 'Pago registrado.' })
     setMonto('')
     if (pago) onListo()
   }
 
   return (
-    <form onSubmit={guardar} className="flex flex-col gap-3 rounded-xl bg-neutral-900 p-4">
-      <h2 className="font-semibold">{pago ? '✏️ Corregir pago' : '💵 Registrar pago'}</h2>
+    <form onSubmit={guardar} className={`panel flex flex-col gap-4 p-4 ${pago ? 'border-tinta ring-1 ring-tinta' : ''}`}>
+      <h2 className="font-semibold">{pago ? 'Corregir pago' : 'Registrar pago'}</h2>
       <fieldset>
-        <legend className="mb-1 text-sm text-neutral-400">Plan</legend>
-        <div className="grid grid-cols-3 gap-2">
+        <legend className="etiqueta mb-1.5">Plan</legend>
+        {/* Control segmentado: una sola pieza, como un selector físico */}
+        <div className="grid grid-cols-3 rounded-lg bg-fondo p-1">
           {PLANES.map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => cambiarPlan(p)}
               aria-pressed={plan === p}
-              className={`min-h-11 rounded-lg font-medium ${plan === p ? 'bg-lime-400 text-neutral-950' : 'bg-neutral-800 text-neutral-200'}`}
+              className={`min-h-11 rounded-md font-semibold ${plan === p ? 'bg-papel text-tinta shadow-sm' : 'text-tenue'}`}
             >
               {ETIQUETA_PLAN[p]}
             </button>
           ))}
         </div>
       </fieldset>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-neutral-400">Fecha del pago</span>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="flex flex-col gap-1.5">
+          <span className="etiqueta">Fecha del pago</span>
           <input type="date" value={fechaPago} max={fechaHoy} onChange={(e) => cambiarFecha(e.target.value)} required className="campo" />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-neutral-400">Vence {venceManual === null ? '(calculado)' : '(a mano)'}</span>
+        <label className="flex flex-col gap-1.5">
+          <span className="etiqueta">Vence {venceManual === null ? '(calculado)' : '(a mano)'}</span>
           <input type="date" value={vence} min={fechaPago} onChange={(e) => setVenceManual(e.target.value)} required className="campo" />
         </label>
       </div>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm text-neutral-400">Monto (opcional)</span>
+      <label className="flex flex-col gap-1.5">
+        <span className="etiqueta">Monto (opcional)</span>
         <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="Ej. 30" className="campo" />
       </label>
-      {mensaje && <p className="text-sm text-amber-200" role="status">{mensaje}</p>}
+      {mensaje && (
+        <p className={`text-sm font-medium ${mensaje.ok ? 'text-aldia' : 'text-vencido'}`} role="status">{mensaje.texto}</p>
+      )}
       <div className="flex gap-2">
         <button className="boton flex-1">{pago ? 'Guardar cambios' : 'Registrar pago'}</button>
         {pago && <button type="button" onClick={onListo} className="boton-secundario">Cancelar</button>}

@@ -38,13 +38,13 @@ interface PropsForm {
 /** Formulario de nombre y teléfono (también se usa para editar). */
 export function FormSocio({ nombre, telefono, setNombre, setTelefono, onSubmit, boton }: PropsForm) {
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3 rounded-xl bg-neutral-900 p-4">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3 panel p-4">
       <label className="flex flex-col gap-1">
-        <span className="text-sm text-neutral-400">Nombre y apellido</span>
+        <span className="etiqueta">Nombre y apellido</span>
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} required maxLength={80} autoFocus className="campo" />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-sm text-neutral-400">Teléfono (opcional)</span>
+        <span className="etiqueta">Teléfono (opcional)</span>
         <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} maxLength={30} className="campo" />
       </label>
       <button className="boton">{boton}</button>
