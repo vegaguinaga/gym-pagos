@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* Tema oscuro */
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-neutral-950 text-neutral-100 antialiased;
+  /* Evita el zoom accidental por doble toque en botones */
+  touch-action: manipulation;
+}
+
+/* Botones y campos táctiles (≥ 44px) */
+.boton {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-lime-400 px-4 font-semibold text-neutral-950 active:bg-lime-500;
+}
+.boton-secundario {
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-neutral-800 px-3 font-medium active:bg-neutral-700;
+}
+.campo {
+  @apply min-h-11 w-full rounded-lg bg-neutral-800 px-3 text-base text-neutral-100 outline-none focus:ring-2 focus:ring-lime-400;
+}
